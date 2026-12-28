@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wishlog">
+<title>Wishlog | 나의 버킷리스트</title>
+<link rel="icon" href="./sprout.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./touch.png">
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="./sprout.svg" alt="" width="32" height="32">Wishlog</div>
+  <button class="icon" id="search" aria-label="검색" aria-expanded="false" data-i="search"></button>
+  <button class="icon" id="settings" aria-label="설정 및 백업" data-i="settings"></button>
+</header>
+<main>
+  <section id="summary" aria-labelledby="title">
+    <div class="hero">
+      <button id="year" aria-label="연도 선택"><span></span><i data-i="down"></i></button>
+      <h1 id="title">나의 버킷리스트</h1>
+      <div class="progress">
+        <div><span id="stats"></span><b id="percent"></b></div>
+        <progress max="100" value="0" aria-label="달성률"></progress>
+      </div>
+    </div>
+    <p id="warning" role="alert" hidden></p>
+    <div class="dock"><button class="primary" id="add"><i data-i="plus"></i>버킷리스트 추가하기</button></div>
+  </section>
+  <section id="collection" aria-label="버킷리스트와 아이디어">
+    <nav aria-label="목록 선택">
+      <button id="mine"><i data-i="list"></i>내 목록 <span id="count"></span></button>
+      <button id="ideas"><i data-i="bulb"></i>아이디어</button>
+    </nav>
+    <div id="finder" hidden>
+      <i data-i="search"></i><input type="search" id="query" aria-label="검색어" placeholder="제목, 메모, 카테고리 검색"><button id="cancel" type="button">취소</button>
+    </div>
+    <div class="filters">
+      <div id="chips" role="group" aria-label="카테고리"></div>
+      <button class="icon" id="filter" aria-label="상태 및 정렬 선택" data-i="filter" hidden></button>
+    </div>
+    <button id="reset" hidden></button>
+    <div id="rows"></div>
+  </section>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheetHead"><h2 id="sheetTitle"></h2><button class="icon" id="close" data-i="x" aria-label="닫기"></button></div>
+  <div id="content"></div>
+</dialog>
+<div id="notice" hidden><span role="status" id="message"></span><button id="action"></button></div>
+<noscript>버킷리스트를 사용하려면 JavaScript를 켜 주세요.</noscript>
+</body>
+</html>
