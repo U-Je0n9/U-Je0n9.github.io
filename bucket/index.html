@@ -3,27 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#211915">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wishlog">
 <title>Wishlog | 나의 버킷리스트</title>
-<link rel="icon" href="./sprout.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./touch.png">
-<link rel="stylesheet" href="./style.css">
-<script src="./app.js" defer></script>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./touch.png?v=2">
+<link rel="stylesheet" href="./style.css?v=2">
+<script src="./app.js?v=2" defer></script>
 </head>
 <body>
-<header>
-  <div class="brand"><img src="./sprout.svg" alt="" width="32" height="32">Wishlog</div>
-  <button class="icon" id="search" aria-label="검색" aria-expanded="false" data-i="search"></button>
-  <button class="icon" id="settings" aria-label="설정 및 백업" data-i="settings"></button>
-</header>
+
 <main>
   <section id="summary" aria-labelledby="title">
     <div class="hero">
+      <header>
+        <div class="brand">Wishlog<svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0"/></svg></div>
+        <button class="icon" id="search" aria-label="검색" aria-expanded="false" data-i="search"></button>
+        <button class="icon" id="settings" aria-label="설정 및 백업" data-i="settings"></button>
+      </header>
       <button id="year" aria-label="연도 선택"><span></span><i data-i="down"></i></button>
-      <h1 id="title">나의 버킷리스트</h1>
+      <h1 id="title" aria-label="나의 버킷리스트">Bucket <em>List</em></h1>
       <div class="progress">
         <div><span id="stats"></span><b id="percent"></b></div>
         <progress max="100" value="0" aria-label="달성률"></progress>
@@ -34,8 +35,9 @@
   </section>
   <section id="collection" aria-label="버킷리스트와 아이디어">
     <nav aria-label="목록 선택">
-      <button id="mine"><i data-i="list"></i>내 목록 <span id="count"></span></button>
-      <button id="ideas"><i data-i="bulb"></i>아이디어</button>
+      <button id="mine">내 목록 <span id="count"></span></button>
+      <button id="ideas">아이디어</button>
+      <button class="icon" id="layout" aria-label="목록으로 보기" data-i="lines"></button>
     </nav>
     <div id="finder" hidden>
       <i data-i="search"></i><input type="search" id="query" aria-label="검색어" placeholder="제목, 메모, 카테고리 검색"><button id="cancel" type="button">취소</button>
