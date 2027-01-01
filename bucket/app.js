@@ -3,14 +3,12 @@ const $ = id => document.getElementById(id);
 const paths = {
   plus:'M12 4v16M4 12h16', x:'m6 6 12 12M6 18 18 6',down:'m6 9 6 6 6-6',
   check:'m5 12 4.5 4.5L19 7',search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Zm-2 5.3 5 5',
-  settings:'M9.5 4 10 2h4l.5 2 2 .9 2-.8 2.6 3.6-1.4 1.8.4 2.1 1.9 1.1-1.1 4.1-2.3.1-1.6 1.6.1 2.1-4 1.3-1.2-1.9-2.2-.4-1.8 1.5-3.5-2.6.8-2.1-1-2.1-2.1-.4V10l2.1-.6 1-2-.7-2 3.4-2.6L9.5 4ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Z',
-  lines:'M8 6h13M8 12h13M8 18h13M3 6h.4M3 12h.4M3 18h.4',
-  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  settings:'M4 12h.01M12 12h.01M20 12h.01',
   filter:'M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM18 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
   download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',upload:'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
   note:'M5 3h14v13l-5 5H5zM14 21v-5h5M9 8h6M9 12h4'
 };
-const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
 
 const cats=['여행','취미','건강','성장','관계','일상'];
@@ -21,25 +19,8 @@ const catalog=[
   ['섬에서 자전거 타고 한 바퀴 돌기','좋아하는 가수의 공연 보러 가기','자유형으로 100m 수영하기','영어로 3분짜리 영상 찍기','친한 친구에게 손편지 보내기','한 달 동안 매일 하늘 사진 찍기'],
   ['여행지에서 일출과 일몰 모두 보기','직접 만든 키링 가방에 달기','한 달 동안 매일 15분 스트레칭하기','처음 맡은 일의 노하우 정리하기','소중한 사람에게 한 상 차려주기','좋아하는 꽃으로 내 방 꾸미기']
 ].flatMap(group=>group.map((title,i)=>({title,cat:cats[i]})));
-const validPhoto=n=>Number.isInteger(n)&&n>=0&&n<catalog.length;
-function photoFor(t){
-  if(validPhoto(t.photo))return t.photo;
-  const same=catalog.findIndex(o=>o.title===t.title&&o.cat===t.cat);
-  if(same>=0)return same;
-  const seed=Array.from(t.id||'').reduce((n,c)=>n+c.codePointAt(0),0);
-  return cats.indexOf(t.cat)+6*(seed%5);
-}
-function art(n){
-  return `<span aria-hidden="true" class="art" style="background-position:${n%6*20}% ${Math.floor(n/6)*25}%"></span>`;
-}
-const layoutKey='wishlog.layout';
-let compact=false;
-try{compact=localStorage.getItem(layoutKey)==='list'}catch{}
-$('layout').onclick=()=>{
-  compact=!compact;
-  try{localStorage.setItem(layoutKey,compact?'list':'grid')}catch{}
-  render();
-};
+// Keep old cover references in a backup without displaying or requesting thumbnails.
+const validPhoto=n=>Number.isInteger(n)&&n>=0&&n<30;
 const escapeText = text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const today=()=>{const now=new Date(); return new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)};
 const key='wishlog.bucket.v1';
@@ -81,7 +62,7 @@ function save(){
   render();
 }
 function resetFilters(){
-  category='전체';status='전체';order='최신순';$('chips').scrollLeft=0;
+  category='전체';status='전체';order='최신순';
   $('finder').hidden=true;$('query').value='';$('search').setAttribute('aria-expanded','false');
 }
 function view(ideas){
@@ -90,22 +71,25 @@ function view(ideas){
 function render(){
   const items=current(),completed=items.filter(t=>t.done).length;
   const percent=items.length?Math.round(100*completed/items.length):0;
-  $('year').firstElementChild.textContent=data.year+'년';
+  $('year').firstElementChild.textContent=String(data.year);
   $('year').setAttribute('aria-label',data.year+'년, 연도 선택');
-  $('stats').textContent=completed+' / '+items.length+' 달성';
+  $('stats').textContent=items.length ? completed+' / '+items.length+' 달성' : '달성률';
   $('percent').textContent=percent+'%';document.querySelector('progress').value=percent;
-  $('count').textContent=items.length;
+  $('count').textContent=items.length||'';
   $('mine').setAttribute('aria-pressed',!showingIdeas);
   $('ideas').setAttribute('aria-pressed',showingIdeas);
-  $('filter').hidden=showingIdeas;
-  $('reset').hidden=showingIdeas||(status==='전체'&&order==='최신순');
-  $('reset').innerHTML=[status,order].join(' / ')+icon('x');
-  for(const chip of $('chips').children)chip.setAttribute('aria-pressed',chip.textContent===category);
+  const filters=[];
+  if(category!=='전체')filters.push(category);
+  if(!showingIdeas&&status!=='전체')filters.push(status);
+  if(!showingIdeas&&order!=='최신순')filters.push(order);
+  $('currentFilter').textContent=filters.length?'필터 '+filters.length:'필터';
+  $('filter').setAttribute('aria-label',showingIdeas?'카테고리 필터':'필터와 정렬');
+  $('reset').hidden=!filters.length;
+  $('reset').innerHTML=filters.join(' / ')+icon('x');
+  $('reset').setAttribute('aria-label',filters.join(', ')+' 필터 초기화');
   const q=$('query').value.toLocaleLowerCase().trim();
   const rows=$('rows');rows.replaceChildren();
-  rows.className=compact?'compact':'board';
-  $('layout').innerHTML=icon(compact?'grid':'lines');
-  $('layout').setAttribute('aria-label',compact?'사진으로 보기':'목록으로 보기');
+  rows.className=showingIdeas?'suggestions':'goals';
   const source=showingIdeas?catalog:items;
   const filtered=source.filter(t=>(category==='전체'||t.cat===category)&&
     (showingIdeas||status==='전체'||Boolean(t.done)===(status==='달성'))&&
@@ -117,19 +101,21 @@ function render(){
   }
   if(!filtered.length){
     const empty=document.createElement('div');empty.className='empty';
-    const blank=!showingIdeas&&!items.length&&!q;
-    empty.innerHTML=blank?'이 해의 첫 번째 목표를 정해 보세요.<button>아이디어 둘러보기</button>':'조건에 맞는 항목이 없어요.<button>전체 보기</button>';
+    const blank=!showingIdeas&&!items.length&&!q&&!filters.length;
+    empty.innerHTML=blank?'올해 꼭 해보고 싶은 일이 있나요?<button>아이디어 둘러보기</button>':'조건에 맞는 항목이 없어요.<button>전체 보기</button>';
     empty.lastElementChild.onclick=()=>view(blank||showingIdeas);rows.append(empty);return;
   }
   const added=new Map(items.map(t=>[t.cat+'|'+t.title,t]));
-  for(const t of filtered){
+  for(const [index,t] of filtered.entries()){
     const existing=showingIdeas?added.get(t.cat+'|'+t.title):t;
     const on=showingIdeas?!!existing:!!t.done;
     const row=document.createElement('div');
     row.className='row'+(t.done?' done':'');
-    const meta=t.cat+(t.done?' / '+t.done.replaceAll('-','.')+' 달성':'')+(t.note?icon('note'):'');
-    row.innerHTML=`<button class="item">${art(photoFor(t))}<span class="copy"><strong>${escapeText(t.title)}</strong><small>${meta}</small></span></button>
-    <button class="end ${on?'on ':''}${showingIdeas?'':'check'}"><span>${on?icon('check'):showingIdeas?icon('plus'):''}</span></button>`;
+    row.setAttribute('role','listitem');
+    const num=showingIdeas?`<span class="number" aria-hidden="true">${String(index+1).padStart(2,'0')}</span>`:'';
+    const date=t.done?`<time datetime="${t.done}">${t.done.replaceAll('-','.')} 달성</time>`:'';
+    row.innerHTML=`<button class="item">${num}<span class="copy"><span class="title">${escapeText(t.title)}${t.note?icon('note'):''}</span>${date}</span><small>${t.cat}</small></button>
+      <button class="end${on?' on':''}"><span>${on?icon('check'):showingIdeas?icon('plus'):''}</span></button>`;
     const [body,end]=row.children;
     body.onclick=()=>editor(existing||t);
     end.setAttribute('aria-label',t.title+' '+(showingIdeas?(on?'목록에 추가됨, 수정':'추가'):(on?'달성 취소':'달성하기')));
@@ -140,8 +126,10 @@ function render(){
         data.items.unshift({...t,id:crypto.randomUUID(),year:data.year,note:'',done:''});
         save();toast('내 목록에 추가했어요','목록 보기',()=>view(false));
       }else{
+        const focusAfter=document.activeElement===end;
         t.done=on?'':today();save();
-        toast(on?'진행 중으로 바꿨어요':items.every(o=>o.done)?'올해의 목표를 모두 이뤘어요! 🎉':'목표 달성! 축하해요 🎉');
+        if(focusAfter)(rows.children[Math.min(index,rows.children.length-1)]?.querySelector('.end')||$('mine')).focus({preventScroll:true});
+        toast(on?'진행 중으로 바꿨어요':items.every(o=>o.done)?'모든 목표를 이뤘어요!':'목표를 달성했어요.');
       }
     };
     rows.append(row);
@@ -182,16 +170,11 @@ $('year').onclick=()=>{
 function editor(t={}){
   const editing=!!t.id;
   const cat=t.cat||(category==='전체'?'일상':category);
-  let photo=photoFor({...t,cat});
-  let chosen=editing||!!t.title;
   openSheet(editing?'버킷리스트 수정':'새 버킷리스트',`
     <form id="edit">
       <label for="name">하고 싶은 일</label><input id="name" placeholder="예) 제주에서 일주일 살아보기" maxlength="120" required autocomplete="off">
       <div class="split"><div><label for="cat">카테고리</label><select id="cat">${options(cats,cat)}</select></div>
       <div><label for="target">목표 연도</label><select id="target">${options(years(),t.year||data.year,'년')}</select></div></div>
-      <details id="photos"><summary><span id="sample">${art(photo)}</span>표지 사진 선택<i data-i="down">${icon('down')}</i></summary>
-        <div id="photoList">${catalog.map((c,i)=>`<button type="button" aria-label="${escapeText(c.title)} 사진" aria-pressed="${i===photo}">${art(i)}</button>`).join('')}</div>
-      </details>
       <label for="memo">메모</label><textarea id="memo" rows="3" placeholder="첫걸음이나 이루고 난 소감을 적어 보세요" maxlength="3000"></textarea>
       <label class="toggle"><input id="done" type="checkbox" ${t.done?'checked':''}>달성했어요</label>
       <div id="dateBox" hidden><label for="date">달성 날짜</label><input type="date" id="date" max="${today()}" min="1900-01-01" value="${t.done||today()}"></div>
@@ -199,15 +182,6 @@ function editor(t={}){
       ${editing?'<button class="danger" type="button" id="remove">목록에서 삭제</button>':''}
       <p class="warning" role="alert" id="error" hidden></p>
     </form>`);
-  function pickPhoto(i){
-    photo=i;
-    $('sample').innerHTML=art(i);
-    Array.from($('photoList').children).forEach((b,n)=>b.setAttribute('aria-pressed',i===n));
-  }
-  Array.from($('photoList').children).forEach((b,i)=>b.onclick=()=>{
-    chosen=true;pickPhoto(i);$('photos').open=false;
-  });
-  $('cat').onchange=()=>{if(!chosen)pickPhoto(cats.indexOf($('cat').value))};
   $('name').value=t.title||'';$('memo').value=t.note||'';
   const dateToggle=()=>{$('dateBox').hidden=$('date').disabled=!$('done').checked;$('date').required=$('done').checked};
   $('done').onchange=dateToggle;dateToggle();
@@ -223,7 +197,7 @@ function editor(t={}){
     e.preventDefault();
     const title=$('name').value.trim();
     if(!title){$('name').setCustomValidity('하고 싶은 일을 입력해 주세요.');$('name').reportValidity();return}
-    const item={title,photo,cat:$('cat').value,year:Number($('target').value),note:$('memo').value.trim(),
+    const item={title,cat:$('cat').value,year:Number($('target').value),note:$('memo').value.trim(),
       done:$('done').checked?$('date').value:'',id:t.id||crypto.randomUUID()};
     const duplicate=data.items.some(o=>o.year===item.year&&o.cat===item.cat&&o.title===title&&o.id!==item.id);
     if(duplicate){$('error').textContent='같은 연도와 카테고리에 이미 있는 목표예요.';$('error').hidden=false;return}
@@ -236,11 +210,6 @@ function editor(t={}){
 }
 $('add').onclick=()=>editor();
 $('mine').onclick=()=>view(false);$('ideas').onclick=()=>view(true);
-for(const cat of ['전체',...cats]){
-  const btn=document.createElement('button');btn.textContent=cat;
-  btn.onclick=()=>{category=cat;render();$('chips').scrollLeft=btn.offsetLeft-18};
-  $('chips').append(btn);
-}
 $('search').onclick=()=>{
   if(!$('finder').hidden)return $('cancel').click();
   $('finder').hidden=false;$('search').setAttribute('aria-expanded','true');
@@ -248,9 +217,15 @@ $('search').onclick=()=>{
 };
 $('query').oninput=render;
 $('cancel').onclick=()=>{$('finder').hidden=true;$('query').value='';$('search').setAttribute('aria-expanded','false');render()};
-$('reset').onclick=()=>{status='전체';order='최신순';render()};
+$('reset').onclick=()=>{category='전체';status='전체';order='최신순';render()};
 $('filter').onclick=()=>{
-  openSheet('필터와 정렬','<div class="label">진행 상태</div><div class="options" id="state"></div><div class="label">정렬 기준</div><div class="options" id="sort"></div><button id="apply" class="primary">적용하기</button>');
+  const extra=showingIdeas?'':`
+    <div class="label">진행 상태</div><div class="options" id="state" role="group" aria-label="진행 상태"></div>
+    <div class="label">정렬 기준</div><div class="options" id="sort" role="group" aria-label="정렬 기준"></div>`;
+  openSheet(showingIdeas?'아이디어 필터':'필터와 정렬',`
+    <div class="label">카테고리</div><div class="options" id="categories" role="group" aria-label="카테고리"></div>
+    ${extra}
+    <button id="apply" class="primary">적용하기</button>`);
   function group(id,list,selected){
     for(const s of list){
       const b=document.createElement('button');
@@ -260,9 +235,13 @@ $('filter').onclick=()=>{
     }
     return ()=>$(id).querySelector('[aria-pressed=true]').textContent;
   }
-  const getStatus=group('state',['전체','진행 중','달성'],status);
-  const getOrder=group('sort',['최신순','미달성 먼저','달성일순','가나다순'],order);
-  $('apply').onclick=()=>{status=getStatus();order=getOrder();sheet.close();render()};
+  const getCategory=group('categories',['전체',...cats],category);
+  const getStatus=showingIdeas?null:group('state',['전체','진행 중','달성'],status);
+  const getOrder=showingIdeas?null:group('sort',['최신순','미달성 먼저','달성일순','가나다순'],order);
+  $('apply').onclick=()=>{
+    category=getCategory();status=getStatus?.()||'전체';order=getOrder?.()||'최신순';
+    sheet.close();render();window.scrollTo(0,0);
+  };
 };
 $('settings').onclick=()=>{
   openSheet('설정 및 백업',`<p>목록은 이 기기의 현재 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 다른 기기로 옮기기 전에 백업해 주세요.</p>
