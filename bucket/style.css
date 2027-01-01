@@ -195,3 +195,25 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.9}
 }
 body.private:has(#auth[hidden] + #journal[hidden])::before{content:'WISHLOG.';display:grid;place-items:center;min-height:100svh;font:900 28px/1 var(--display);letter-spacing:-.047em}
 @media(max-width:759px){#auth:has(#confirmBox:not([hidden])) .cover{height:clamp(124px,20svh,204px);padding-bottom:4.5vw}}
+
+/* Keyboard: keep actions outside the scrolling form. */
+#sheetSubmit{display:none}
+#sheet[open][data-typing]{
+  position:fixed;inset:var(--visible-top) 0 auto;margin:0 auto;
+  height:var(--visible-height);max-height:var(--visible-height);
+  display:flex;flex-direction:column;overflow:hidden;animation:none;
+  padding:0;border-radius:0 0 8px 8px;
+}
+#sheet[data-typing] .sheetHead{flex:none;padding:4px var(--pad);border-bottom:1px solid var(--line);gap:12px}
+#sheet[data-typing] #sheetTitle{font-size:18px;margin-right:auto}
+#sheet[data-typing] #sheetSubmit{display:inline-flex;min-width:48px;font-size:16px;font-weight:700}
+#sheet[data-typing] #content{
+  min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:12px;
+  padding:12px var(--pad) 18px;flex:1;
+}
+#sheet[data-typing] .primary{display:none}
+#sheet[data-typing] textarea{max-height:clamp(48px,calc(var(--visible-height) - 116px),100px);resize:none}
+#sheet[data-typing] .split{margin:12px 0}
+#sheet[data-typing] label{margin-bottom:4px}
+#sheet[data-typing] #custom{padding-bottom:6px}
+#sheet[data-typing]::backdrop{background:var(--paper)}

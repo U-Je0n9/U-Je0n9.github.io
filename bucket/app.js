@@ -164,7 +164,76 @@ function render(){
 }
 
 const sheet=$('sheet');
+// A modal is normally positioned against the layout viewport. While typing,
+// pin it to the visible area instead, including when WebKit pans the page.
+const viewport=window.visualViewport;
+const touchUI=matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0;
+let fullHeight=0,frame=0,settleTimer,hadKeyboard=false;
+function clearTyping(keepDismissed=false){
+  sheet.removeAttribute('data-typing');
+  sheet.style.removeProperty('--visible-top');
+  sheet.style.removeProperty('--visible-height');
+  if(!keepDismissed)hadKeyboard=false;
+}
+function fitSheet(){
+  frame=0;
+  if(!sheet.open)return;
+  const target=document.activeElement;
+  const field=sheet.contains(target)&&target.matches('textarea,input:not([type=checkbox])');
+  const height=viewport?.height||window.innerHeight;
+  const top=Math.max(0,viewport?.offsetTop||0);
+  const shrunk=Math.max(fullHeight,window.innerHeight)-height>95;
+  if(!field&&!shrunk)fullHeight=height;
+  // Some in-app browsers don't report any keyboard resize. Use the top
+  // half while focused there, and restore on blur or keyboard dismissal.
+  const fallback=touchUI&&field&&!hadKeyboard&&!shrunk;
+  if((!shrunk&&!fallback)||(!field&&!sheet.hasAttribute('data-typing'))){
+    clearTyping(field&&hadKeyboard);
+    return;
+  }
+  if(shrunk)hadKeyboard=true;
+  const form=$('edit')||$('custom');
+  if(!form)return;
+  const action=$('sheetSubmit');
+  action.setAttribute('form',form.id);
+  action.textContent=form.id==='custom'?'이동':$('remove')?'저장':'추가';
+  const available=fallback?height*.55:height;
+  // Leave room for the floating input accessory bar in mobile webviews.
+  const gap=Math.min(116,Math.max(12,available-226),available*.30);
+  sheet.style.setProperty('--visible-top',Math.round(top)+'px');
+  sheet.style.setProperty('--visible-height',Math.floor(available-gap)+'px');
+  sheet.setAttribute('data-typing','');
+  if(!field)return;
+  const box=$('content');
+  const area=box.getBoundingClientRect();
+  const rect=target.getBoundingClientRect();
+  const label=target.labels?.[0]?.getBoundingClientRect();
+  const start=label&&rect.bottom-label.top<area.height-16?label.top:rect.top;
+  if(start<area.top+6)box.scrollTop+=start-area.top-6;
+  else if(rect.bottom>area.bottom-10)box.scrollTop+=rect.bottom-area.bottom+10;
+}
+function queueFit(){
+  if(!sheet.open)return;
+  if(!frame)frame=requestAnimationFrame(fitSheet);
+  clearTimeout(settleTimer);
+  settleTimer=setTimeout(fitSheet,360);
+}
+sheet.addEventListener('focusin',queueFit);
+sheet.addEventListener('focusout',queueFit);
+sheet.addEventListener('close',()=>{
+  cancelAnimationFrame(frame);frame=0;
+  clearTimeout(settleTimer);
+  if(!sheet.open)clearTyping();
+});
+viewport?.addEventListener('resize',queueFit);
+viewport?.addEventListener('scroll',queueFit);
+window.addEventListener('resize',queueFit);
+$('sheetSubmit').addEventListener('pointerdown',event=>event.preventDefault());
+
 function openSheet(title,html){
+  clearTyping();
+  fullHeight=Math.max(window.innerHeight,viewport?.height||0);
+
   $('notice').hidden=true;
   $('sheetTitle').textContent=title;
   $('content').innerHTML=html;
@@ -175,7 +244,10 @@ $('close').onclick=()=>sheet.close();
 sheet.onclick=e=>{
   if(e.target!==sheet)return;
   const r=sheet.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){
+    if(sheet.hasAttribute('data-typing'))document.activeElement?.blur();
+    else sheet.close();
+  }
 };
 function years(){
   const y=new Date().getFullYear();
@@ -218,7 +290,7 @@ function editor(t={}){
     $('name').setCustomValidity('');
     if(automatic)$('cat').value=recommend($('name').value)||'일상';
   };
-  if(!t.title)$('name').focus();
+  if(!t.title&&!touchUI)$('name').focus({preventScroll:true});
   if(editing)$('remove').onclick=()=>{
     const index=data.items.indexOf(t);
     if(index<0){sheet.close();return}
@@ -232,7 +304,11 @@ function editor(t={}){
     const item={title,cat:$('cat').value,year:Number($('target').value),note:$('memo').value.trim(),
       done:$('done').checked?$('date').value:'',id:t.id||crypto.randomUUID()};
     const duplicate=data.items.some(o=>o.year===item.year&&o.cat===item.cat&&o.title===title&&o.id!==item.id);
-    if(duplicate){$('error').textContent='같은 연도와 카테고리에 이미 있는 목표예요.';$('error').hidden=false;return}
+    if(duplicate){
+      $('name').setCustomValidity('같은 연도와 카테고리에 이미 있는 목표예요.');
+      $('name').reportValidity();
+      $('name').setCustomValidity('');return;
+    }
     if(editing)Object.assign(t,item);else data.items.unshift(item);
     const moved=item.year!==data.year;
     data.year=item.year;sheet.close();
