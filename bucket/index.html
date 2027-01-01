@@ -3,27 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fcfbf8">
+<meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wishlog">
 <title>Wishlog | 나의 버킷리스트</title>
 <link rel="icon" href="./mark.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./touch.png?v=2">
-<link rel="preload" href="./gallery.webp" as="image">
-<link rel="stylesheet" href="./style.css?v=3">
-<script src="./app.js?v=3" defer></script>
+<link rel="apple-touch-icon" href="./touch.png?v=5">
+
+<link rel="stylesheet" href="./style.css?v=5">
+<script src="./app.js?v=5" defer></script>
 </head>
 <body>
-<main>
+<main id="journal">
   <header>
-    <div class="brand">Wishlog<svg aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" d="M10 0Q11 9 20 10Q11 11 10 20Q9 11 0 10Q9 9 10 0"/></svg></div>
+    <div class="brand">WISHLOG.</div>
+    <a id="login" class="sync" target="_blank" rel="noopener noreferrer" href="https://wishlog-2rghxla.wintry-mug-6892.chatgpt.site/">로그인</a>
     <button class="icon" id="search" aria-label="검색" aria-expanded="false" aria-controls="finder" data-i="search"></button>
+    <button class="icon theme" aria-label="다크 모드"></button>
     <button class="icon" id="settings" aria-label="설정 및 백업" aria-haspopup="dialog" data-i="settings"></button>
   </header>
   <section id="summary" aria-labelledby="title">
     <button id="year" aria-label="연도 선택" aria-haspopup="dialog"><span></span><i data-i="down"></i></button>
-    <h1 id="title" lang="en" aria-label="나의 버킷리스트">Bucket <em>List</em></h1>
+    <h1 id="title" lang="en" aria-label="나의 버킷리스트">Bucket List</h1>
     <div class="progress">
       <span id="stats"></span>
       <progress max="100" value="0" aria-label="달성률"></progress>
@@ -31,12 +33,9 @@
     </div>
   </section>
   <p id="warning" role="alert" hidden></p>
-  <section id="collection" aria-label="버킷리스트와 아이디어">
+  <section id="collection" aria-label="나의 목표">
     <div class="toolbar">
-      <nav aria-label="목록 선택">
-        <button id="mine">내 목록<span id="count"></span></button>
-        <button id="ideas">아이디어</button>
-      </nav>
+      <h2 class="listTitle">내 목록 <span id="count"></span></h2>
       <button id="filter" aria-haspopup="dialog" aria-label="필터와 정렬"><span id="currentFilter"></span><i data-i="filter"></i></button>
       <div class="dock"><button class="primary" id="add" aria-haspopup="dialog"><i data-i="plus"></i>새 목표 추가</button></div>
     </div>
@@ -44,7 +43,7 @@
       <i data-i="search"></i><input type="search" id="query" aria-label="검색어" placeholder="제목, 메모, 카테고리 검색"><button id="cancel">취소</button>
     </div>
     <button id="reset" hidden></button>
-    <div id="rows" role="list"></div>
+    <div id="rows" class="goals" role="list"></div>
   </section>
 </main>
 <dialog id="sheet" aria-labelledby="sheetTitle">
